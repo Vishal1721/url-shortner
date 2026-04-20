@@ -1,0 +1,23 @@
+{
+  "dependencies": {
+    "@hono/node-server": "^1.19.14",
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "hono": "^4.12.14",
+    "init": "^0.1.2",
+    "nanoid": "^5.1.9",
+    "ua-parser-js": "^2.0.9",
+    "zod": "^4.3.6"
+  },
+  "name": "backend",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "dev": "nodemon index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": ""
+}
