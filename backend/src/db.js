@@ -1,50 +1,36 @@
-// In-memory database (acts like Redis)
+const Redis = require("ioredis");
 
-const store = {
-  url: {}, // slug → original URL
-  clicks: {}, // slug → number
-  events: {}, // slug → array of click events
-};
+const redis = new Redis({
+  host: "127.0.0.1",
+  port: 6379,
+});
 
-// 🔹 Save URL
-function setUrl(slug, url) {
-  store.url[slug] = url;
+
+async function setUrl(slug, url) {
+  await redis.set(`url:${slug}`, url);
 }
 
-// 🔹 Get URL
-function getUrl(slug) {
-  return store.url[slug];
+async function getUrl(slug) {
+  return await redis.get(`url:${slug}`);
 }
 
-// 🔹 Increment clicks
-function incrClicks(slug) {
-  if (!store.clicks[slug]) {
-    store.clicks[slug] = 0;
-  }
-  store.clicks[slug]++;
+async function incrClicks(slug) {
+  await redis.incr(`clicks:${slug}`);
 }
 
-// 🔹 Get click count
-function getClicks(slug) {
-  return store.clicks[slug] || 0;
+async function getClicks(slug) {
+  const val = await redis.get(`clicks:${slug}`);
+  return parseInt(val) || 0;
 }
 
-// 🔹 Add click event
-function addEvent(slug, event) {
-  if (!store.events[slug]) {
-    store.events[slug] = [];
-  }
-
-  // add to beginning
-  store.events[slug].unshift(event);
-
-  // keep only last 100 events
-  store.events[slug] = store.events[slug].slice(0, 100);
+async function addEvent(slug, event) {
+  await redis.lpush(`events:${slug}`, JSON.stringify(event));
+  await redis.ltrim(`events:${slug}`, 0, 99);
 }
 
-// 🔹 Get events
-function getEvents(slug) {
-  return store.events[slug] || [];
+async function getEvents(slug) {
+  const events = await redis.lrange(`events:${slug}`, 0, 99);
+  return events.map((e) => JSON.parse(e));
 }
 
 module.exports = {

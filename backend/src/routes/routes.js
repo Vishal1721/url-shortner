@@ -4,7 +4,7 @@ const { z } = require("zod");
 const createShortLink = require("../services/createLink.js");
 const getAnalytics = require("../services/analytics.js");
 
-const app = new Hono();
+const routes = new Hono();
 
 
 const ShortenSchema = z.object({
@@ -13,11 +13,10 @@ const ShortenSchema = z.object({
 });
 
 
-app.post("/api/shorten", async (c) => {
+routes.post("/api/shorten", async (c) => {
   try {
     const body = await c.req.json();
 
- 
     const result = ShortenSchema.safeParse(body);
     if (!result.success) {
       return c.json({ error: result.error }, 400);
@@ -34,7 +33,7 @@ app.post("/api/shorten", async (c) => {
 });
 
 
-app.get("/api/analytics/:slug", (c) => {
+routes.get("/api/analytics/:slug", (c) => {
   const slug = c.req.param("slug");
 
   const data = getAnalytics(slug);
@@ -42,4 +41,4 @@ app.get("/api/analytics/:slug", (c) => {
   return c.json(data);
 });
 
-module.exports = app;
+module.exports = routes;
